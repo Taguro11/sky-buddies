@@ -7,9 +7,9 @@ A colorful tap-to-fly game for kids. Tap the screen (or press Space) to fly betw
 Works in Safari and Chrome on iPhone, Android and computers. You don't need an account.
 
 - Dash (swipe right) to zoom through one obstacle
-- Shield and Mega Strong boosters (3 seconds) after every 5 stars
+- 6 boosters (3 seconds) after every 5 stars: Shield, Mega Strong, Magnet, Double Stars, Slow-Mo, Mini Me
 - One hit and you're out, but you can revive within 5 seconds for 5 stars
-- Easy / Medium / Hard modes and high scores
+- One game that gets harder by itself: Easy, Medium, Hard, Expert, Master
 - 19 places, each with its own background music
 - 27 characters to unlock in the shop with stars
 
