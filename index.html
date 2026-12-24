@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Sky Buddies</title>
-<meta name="claude:search" content="A colorful, cute tap-to-fly game for young kids. Tap to fly a little character between smiling pillars and past flying obstacles, travel through 19 places such as a spring garden, beach, under the sea, savanna, dino valley, desert, volcano island, jungle, rainy day, autumn forest, fairy forest, candy land, dessert kingdom, toy town, winter, rainbow sky, starry night and outer space, and collect stars to buy 27 characters such as a butterfly, dragonfly, firefly, dinosaur, phoenix, sky whale, fairy, teddy bear and unicorn in a shop. Swipe right to zoom through one obstacle, grab shield and mega strong boosters, and revive with stars. Each level ends with a boss fight where your character shoots its own attack, powered up by attack orbs collected during the level, there is a ghost booster, and each level adds new obstacles like twin pillars, guard flyers, bouncers, flyer waves and homing flyers. Difficulty rises by itself from Easy to Medium, Hard, Expert and Master in one game, with high scores and energetic background music that changes in each place, like a gentle flappy-style arcade game.">
+<meta name="claude:search" content="A colorful, cute tap-to-fly game for young kids. Tap to fly a little character between smiling pillars and past flying obstacles, travel through 19 places such as a spring garden, beach, under the sea, savanna, dino valley, desert, volcano island, jungle, rainy day, autumn forest, fairy forest, candy land, dessert kingdom, toy town, winter, rainbow sky, starry night and outer space, and collect stars to buy 27 characters such as a butterfly, dragonfly, firefly, dinosaur, phoenix, sky whale, fairy, teddy bear and unicorn in a shop. Swipe right to zoom through one obstacle, grab shield and mega strong boosters, and revive with stars. Each level ends with a boss fight where your character shoots its own attack, powered up by attack orbs collected during the level and during the fight, there is a ghost booster, and each level adds new obstacles like twin pillars, guard flyers, bouncers, flyer waves and homing flyers. Difficulty rises by itself from Easy to Medium, Hard, Expert and Master in one game, with high scores and energetic background music that changes in each place, like a gentle flappy-style arcade game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
@@ -110,7 +110,7 @@ h2{font-size:40px;line-height:1.05;margin:2px 0 8px;color:#ff5ca8}
   <div class="ov" id="menu">
     <div class="card">
       <h1>Sky Buddies</h1>
-      <p class="ver">Version 2.1</p>
+      <p class="ver">Version 2.2</p>
       <span class="wallet"><svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23f" stroke="#f29d00" stroke-width="3" stroke-linejoin="round"/></svg><span class="wal">0</span></span>
       <div class="hero"><canvas id="heroC" width="192" height="192"></canvas><div><b id="heroN"></b><small id="heroA" class="atk"></small><button class="mid" id="openShop" style="margin-top:6px">Shop</button></div></div>
       <p class="lbl" id="bestLine"></p>
@@ -1228,6 +1228,11 @@ function updateBoss(dt,hr){
   fireT-=dt;if(fireT<=0){fireT=atkRate();const a=ATK[st.char]||ATK[0],n=atkShots(),big=atkPts>=6?1.35:1;
     for(let i=0;i<n;i++)pb.push({x:bx+r,y:by+(i-(n-1)/2)*r*0.7,vx:H*1.1,k:a[2],c:a[1],s:Math.random()*6,big});sfx.shoot()}
   b.fire-=dt;if(b.fire<=0){b.fire=B.fire*(0.8+Math.random()*0.4);bossShoot(b)}
+  // help keeps coming during the fight: attack orbs, boosters and stars float in from behind the boss
+  b.drop=(b.drop??1.2)-dt;if(b.drop<=0){b.drop=1.8+Math.random()*0.8;
+    const roll=Math.random(),ks=BKEYS.filter(k=>k!=='ghost'||(ghostT<=0&&ghostCd<=0&&!items.some(i=>i.k==='ghost')));
+    const k=roll<0.4&&atkPts<ATK_MAX?'atk':roll<0.75?ks[Math.floor(Math.random()*ks.length)]:'star';
+    items.push({x:W+30,y:Math.max(H*0.22,96)+Math.random()*(groundY-H*0.1-Math.max(H*0.22,96)),k})}
   if(Math.hypot(bx-b.x,by-b.y)<b.R*0.75+hr)hit('boss');
 }
 function updateShots(dt,hr){
