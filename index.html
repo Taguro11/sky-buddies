@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Sky Buddies</title>
-<meta name="claude:search" content="A colorful, cute tap-to-fly game for young kids. Tap to fly a little character between smiling pillars and past flying obstacles, travel through 19 places such as a spring garden, beach, under the sea, savanna, dino valley, desert, volcano island, jungle, rainy day, autumn forest, fairy forest, candy land, dessert kingdom, toy town, winter, rainbow sky, starry night and outer space, and collect stars to buy 27 characters such as a butterfly, dragonfly, firefly, dinosaur, phoenix, sky whale, fairy, teddy bear and unicorn in a shop. Swipe or tap the dash button to zoom through one obstacle, grab shield and mega strong boosters, and revive with stars. Has Easy, Medium and Hard modes, high scores and energetic background music that changes in each place, like a gentle flappy-style arcade game.">
+<meta name="claude:search" content="A colorful, cute tap-to-fly game for young kids. Tap to fly a little character between smiling pillars and past flying obstacles, travel through 19 places such as a spring garden, beach, under the sea, savanna, dino valley, desert, volcano island, jungle, rainy day, autumn forest, fairy forest, candy land, dessert kingdom, toy town, winter, rainbow sky, starry night and outer space, and collect stars to buy 27 characters such as a butterfly, dragonfly, firefly, dinosaur, phoenix, sky whale, fairy, teddy bear and unicorn in a shop. Swipe right to zoom through one obstacle, grab shield and mega strong boosters, and revive with stars. Has Easy, Medium and Hard modes, high scores and energetic background music that changes in each place, like a gentle flappy-style arcade game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
@@ -65,9 +65,6 @@ h2{font-size:40px;line-height:1.05;margin:2px 0 8px;color:#ff5ca8}
 #msg{min-height:26px;margin:8px 0 0;font-weight:800;color:#ff5ca8}
 #score2{font-size:72px;font-weight:800;color:#2fa8f0;line-height:1;margin:2px 0}
 #newBest{font-weight:800;font-size:24px;color:#ff5ca8}
-#dashBtn{position:absolute;right:14px;bottom:calc(15% + env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%;padding:6px;background:conic-gradient(#2fa8f0 var(--p,100%),#ffffff99 0);box-shadow:0 6px 0 #0003;touch-action:none}
-#dashBtn span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:#2fa8f0;font-weight:800;font-size:19px}
-#dashBtn.ready span{background:#2fa8f0;color:#fff}
 .boost{color:#fff;font-size:19px;padding:2px 14px}.boost.shield{background:#2fa8f0}.boost.strong{background:#ff6a1a}
 #revRing{width:120px;height:120px;border-radius:50%;margin:8px auto 4px;display:grid;place-items:center;background:conic-gradient(#ff5ca8 var(--p,100%),#f3ecff 0)}
 #revRing span{width:92px;height:92px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:52px;font-weight:800;color:#ff5ca8}
@@ -94,7 +91,6 @@ h2{font-size:40px;line-height:1.05;margin:2px 0 8px;color:#ff5ca8}
   </div>
 
   <div id="tip" hidden>Tap to fly! Swipe right to DASH</div>
-  <button id="dashBtn" hidden aria-label="Dash"><span>DASH</span></button>
 
   <div class="ov" id="menu">
     <div class="card">
@@ -972,7 +968,7 @@ function newGame(){
   pipes=[];flyers=[];items=[];parts=[];pops=[];trail=[];spawnN=0;curW=prevW=0;blend=1;
   dash={t:0,target:null};dashCd=0;boost={type:null,t:0};boostReady=0;
   speed=H*M().speed;nextSpawn=W*0.55;lastGap=groundY*0.5;
-  show(null);$('hud').hidden=false;$('dashBtn').hidden=false;$('tip').hidden=false;drawHud();musicOn();
+  show(null);$('hud').hidden=false;$('tip').hidden=false;drawHud();musicOn();
 }
 const spacing=()=>Math.max(H*0.6,230)*[1.15,1,0.92][st.mode];
 function newItem(o){ // every 5 stars caught, the next pickup is a booster
@@ -1036,7 +1032,7 @@ function hit(kind,obj){
   askRevive();
 }
 function askRevive(){
-  scene='revive';reviveT=REVIVE_T;$('hud').hidden=true;$('dashBtn').hidden=true;$('tip').hidden=true;musicOff(true);
+  scene='revive';reviveT=REVIVE_T;$('hud').hidden=true;$('tip').hidden=true;musicOff(true);
   const can=st.wallet>=REVIVE_COST;
   $('revBtn').disabled=!can;$('revBtn').textContent=can?'Revive  ★'+REVIVE_COST:'Need ★'+REVIVE_COST;
   $('revHave').textContent='You have ★'+st.wallet;
@@ -1052,11 +1048,11 @@ function doRevive(){
   // clear the obstacles right around the player so they get a fair restart
   pipes=pipes.filter(p=>p.x+p.cw<bx-r*2||p.x>bx+H*0.55);flyers=flyers.filter(f=>f.x<bx-r*3||f.x>bx+H*0.6);
   by=H*0.45;vy=0;started=false;inv=2;dash.t=0;
-  scene='play';show(null);$('hud').hidden=false;$('dashBtn').hidden=false;$('tip').hidden=false;drawHud();musicOn();
+  scene='play';show(null);$('hud').hidden=false;$('tip').hidden=false;drawHud();musicOn();
   sfx.revive();burst(bx,by,40,'s');pop('Revived!',bx+r*2,by-r*2,'#7be08f',1.2);
 }
 function endGame(){
-  scene='dying';$('hud').hidden=true;$('dashBtn').hidden=true;$('tip').hidden=true;show(null);
+  scene='dying';$('hud').hidden=true;$('tip').hidden=true;show(null);
   const b=st.best[st.mode],nb=score>b;if(nb)st.best[st.mode]=score;save();
   $('score2').textContent=score;
   $('newBest').textContent=nb&&score>0?'New High Score!':'Best: '+st.best[st.mode];
@@ -1064,7 +1060,7 @@ function endGame(){
   musicOff(true);setTimeout(sfx.over,250);
   setTimeout(()=>{if(scene==='dying'){scene='over';show('over');if(nb&&score>0){sfx.best();burst(W/2,H*0.3,70,'c')}}},1300);
 }
-function toMenu(){sfx.click();scene='menu';musicOn();$('hud').hidden=true;$('dashBtn').hidden=true;$('tip').hidden=true;pipes=[];flyers=[];items=[];curW=prevW=0;blend=1;refreshMenu();show('menu')}
+function toMenu(){sfx.click();scene='menu';musicOn();$('hud').hidden=true;$('tip').hidden=true;pipes=[];flyers=[];items=[];curW=prevW=0;blend=1;refreshMenu();show('menu')}
 function drawHud(){
   $('score').textContent=score;$('stars').textContent=runStars;
   $('snd').innerHTML=st.sound
@@ -1075,10 +1071,9 @@ function drawHud(){
   $('mus2').textContent='Music: '+(st.music?'On':'Off');$('mus2').setAttribute('aria-pressed',st.music);
   $('snd2').textContent='Sounds: '+(st.sound?'On':'Off');$('snd2').setAttribute('aria-pressed',st.sound);
 }
-let hudBoost='',hudDash=-1;
+let hudBoost='';
 function tickHud(){ // cheap per-frame HUD bits: dash cooldown ring and booster timer
-  const d=dashCd>0?Math.round((1-dashCd/DASH_CD)*100):100;
-  if(d!==hudDash){hudDash=d;$('dashBtn').style.setProperty('--p',d+'%');$('dashBtn').classList.toggle('ready',d>=100)}
+  
   const bt=boost.t>0?boost.type+Math.ceil(boost.t):'';
   if(bt!==hudBoost){hudBoost=bt;const el=$('boostPill');el.hidden=!bt;
     if(bt){el.textContent=(boost.type==='shield'?'Shield ':'Mega Strong ')+Math.ceil(boost.t)+'s';el.className='pill boost '+boost.type}}
@@ -1217,7 +1212,6 @@ document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidd
 let swipe=null;
 cv.addEventListener('pointerdown',e=>{e.preventDefault();swipe={x:e.clientX,y:e.clientY,t:performance.now()};flap()});
 addEventListener('pointerup',e=>{if(!swipe)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(dx>40&&Math.abs(dy)<dx&&performance.now()-swipe.t<600)dashGo();swipe=null});
-$('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dashGo()});
 $('revBtn').onclick=()=>doRevive();
 $('revNo').onclick=()=>{sfx.click();endGame()};
 addEventListener('keydown',e=>{if(scene!=='play')return;if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}else if(e.code==='ArrowRight'||e.code==='KeyD'){e.preventDefault();dashGo()}});
