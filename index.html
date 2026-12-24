@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Sky Buddies</title>
-<meta name="claude:search" content="A colorful, cute tap-to-fly game for young kids. Tap to fly a little character between smiling pillars and past flying obstacles, travel through 19 places such as a spring garden, beach, under the sea, savanna, dino valley, desert, volcano island, jungle, rainy day, autumn forest, fairy forest, candy land, dessert kingdom, toy town, winter, rainbow sky, starry night and outer space, and collect stars to buy 27 characters such as a butterfly, dragonfly, firefly, dinosaur, phoenix, sky whale, fairy, teddy bear and unicorn in a shop. Swipe right to zoom through one obstacle, grab shield and mega strong boosters, and revive with stars. Difficulty rises by itself from Easy to Medium, Hard, Expert and Master in one game, with high scores and energetic background music that changes in each place, like a gentle flappy-style arcade game.">
+<meta name="claude:search" content="A colorful, cute tap-to-fly game for young kids. Tap to fly a little character between smiling pillars and past flying obstacles, travel through 19 places such as a spring garden, beach, under the sea, savanna, dino valley, desert, volcano island, jungle, rainy day, autumn forest, fairy forest, candy land, dessert kingdom, toy town, winter, rainbow sky, starry night and outer space, and collect stars to buy 27 characters such as a butterfly, dragonfly, firefly, dinosaur, phoenix, sky whale, fairy, teddy bear and unicorn in a shop. Swipe right to zoom through one obstacle, grab shield and mega strong boosters, and revive with stars. Each level adds new obstacles like twin pillars, guard flyers, bouncers, flyer waves and homing flyers. Difficulty rises by itself from Easy to Medium, Hard, Expert and Master in one game, with high scores and energetic background music that changes in each place, like a gentle flappy-style arcade game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
@@ -107,7 +107,7 @@ h2{font-size:40px;line-height:1.05;margin:2px 0 8px;color:#ff5ca8}
   <div class="ov" id="menu">
     <div class="card">
       <h1>Sky Buddies</h1>
-      <p class="ver">Version 1.7</p>
+      <p class="ver">Version 1.8</p>
       <span class="wallet"><svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23f" stroke="#f29d00" stroke-width="3" stroke-linejoin="round"/></svg><span class="wal">0</span></span>
       <div class="hero"><canvas id="heroC" width="192" height="192"></canvas><div><b id="heroN"></b><button class="mid" id="openShop" style="margin-top:6px">Shop</button></div></div>
       <p class="lbl" id="bestLine"></p>
@@ -992,7 +992,7 @@ const BOOSTS={
   magnet:{n:'Magnet',c:'#e8384f',g:'#ffc2cb'},double:{n:'Double Stars',c:'#f2a900',g:'#fff0a8'},
   slow:{n:'Slow-Mo',c:'#8a63f0',g:'#dccfff'},mini:{n:'Mini Me',c:'#2fb85a',g:'#c8f5d2'}};
 const BKEYS=Object.keys(BOOSTS),isB=k=>boost.t>0&&boost.type===k;
-const DASH_CD=0,DASH_X=4.5,BOOST_T=3,REVIVE_COST=5,REVIVE_T=5;
+const DASH_CD=0,DASH_X=4.5,BOOST_T=5,REVIVE_COST=5,REVIVE_T=5;
 let dash={t:0,target:null},dashCd=0,boost={type:null,t:0},boostReady=0,reviveT=0,trail=[];
 function newGame(){
   scene='play';started=false;score=0;runStars=0;inv=0;lvl=0;vy=0;by=H*0.45;
@@ -1006,28 +1006,59 @@ function newItem(o){ // every 5 stars caught, the next pickup is a booster
   if(boostReady>0){boostReady--;o.k=BKEYS[Math.floor(Math.random()*BKEYS.length)]}else o.k='star';
   items.push(o);
 }
-function spawn(){
-  const m=M(),wi=curW;
-  if(spawnN>=2&&Math.random()<m.fly){
-    const n=lvl===0?1:(Math.random()<0.55?2:1),lo=H*0.22,hi=groundY-H*0.14,mid=(lo+hi)/2;
-    let lastY=0;
-    for(let i=0;i<n;i++){
-      const half=n===2?i:(Math.random()<0.5?0:1);
-      const y=half===0?lo+Math.random()*(mid-lo)*0.7:mid+(hi-mid)*(0.3+Math.random()*0.7);lastY=y;
-      flyers.push({x:W+r*2+i*H*0.28,by:y,y,amp:H*(0.04+Math.random()*0.05)*(1+Math.min(lvl,3)*0.4),f:1.4+Math.random()*1.4,ph:Math.random()*6,r:r*1.15,w:wi,passed:false,vx:H*0.03*lvl*Math.random()});
-    }
-    newItem({x:W+r*2+(n===2?H*0.14:H*0.3),y:n===2?groundY*0.5:(lastY<groundY/2?groundY*0.68:groundY*0.3)});
-  }else{
-    const gap=H*m.gap,pw=Math.max(54,H*0.13);
-    const lo=gap/2+H*0.13,hi=groundY-gap/2-H*0.06,maxStep=H*m.step;
-    let gy=lo+Math.random()*(hi-lo);gy=Math.max(lastGap-maxStep,Math.min(lastGap+maxStep,gy));
-    const mv=Math.random()<m.move&&spawnN>=2?H*(0.05+Math.random()*0.06):0;
-    gy=Math.max(lo+mv,Math.min(hi-mv,gy));lastGap=gy;
-    const p={x:W+20,base:gy,gy,mv,ph:Math.random()*6,gap,cw:pw,w:wi,c:Math.floor(Math.random()*WORLDS[wi].pipes.length),passed:false};
-    pipes.push(p);
-    if(Math.random()<0.8||boostReady>0)newItem({x:p.x+pw/2,y:gy,pipe:p});
+/* Obstacle patterns. Easy has pillars and single flyers; each level adds new ones:
+   Medium: twin pillars + pillar with a guard flyer, Hard: bouncer, Expert: flyer wave, Master: homing flyer */
+function addPillar(x,gyWant,gapMul=1,still=false){
+  const m=M(),wi=curW,gap=H*m.gap*gapMul,pw=Math.max(54,H*0.13);
+  const lo=gap/2+H*0.13,hi=groundY-gap/2-H*0.06,maxStep=H*m.step;
+  let gy=gyWant??(lo+Math.random()*(hi-lo));gy=Math.max(lastGap-maxStep,Math.min(lastGap+maxStep,gy));
+  const mv=!still&&Math.random()<m.move&&spawnN>=2?H*(0.05+Math.random()*0.06):0;
+  gy=Math.max(lo+mv,Math.min(hi-mv,gy));lastGap=gy;
+  const p={x,base:gy,gy,mv,ph:Math.random()*6,gap,cw:pw,w:wi,c:Math.floor(Math.random()*WORLDS[wi].pipes.length),passed:false};
+  pipes.push(p);return p;
+}
+function addFlyer(x,y,o={}){
+  const f=Object.assign({x,by:y,y,amp:H*(0.04+Math.random()*0.05)*(1+Math.min(lvl,3)*0.4),f:1.4+Math.random()*1.4,ph:Math.random()*6,r:r*1.15,w:curW,passed:false,vx:H*0.03*lvl*Math.random()},o);
+  flyers.push(f);return f;
+}
+function pickPattern(){
+  if(spawnN<2)return 'pillar';
+  const m=M(),pool=[['pillar',3],['flyers',m.fly*5]];
+  if(lvl>=1)pool.push(['twin',1.6],['guard',1.6]);
+  if(lvl>=2)pool.push(['bouncer',1.4]);
+  if(lvl>=3)pool.push(['wave',1.4]);
+  if(lvl>=4)pool.push(['homing',1.5]);
+  let t=Math.random()*pool.reduce((a,b)=>a+b[1],0);
+  for(const[k,w]of pool){if((t-=w)<=0)return k}
+  return 'pillar';
+}
+function spawn(){ // returns extra distance this pattern needs before the next one
+  const lo=H*0.22,hi=groundY-H*0.14,mid=(lo+hi)/2,X=W+20,pw=Math.max(54,H*0.13);
+  let extra=0;
+  switch(pickPattern()){
+    case 'flyers':{
+      const n=lvl===0?1:(Math.random()<0.55?2:1);let lastY=0;
+      for(let i=0;i<n;i++){const half=n===2?i:(Math.random()<0.5?0:1);
+        const y=half===0?lo+Math.random()*(mid-lo)*0.7:mid+(hi-mid)*(0.3+Math.random()*0.7);lastY=y;addFlyer(X+r*2+i*H*0.28,y)}
+      newItem({x:X+r*2+(n===2?H*0.14:H*0.3),y:n===2?groundY*0.5:(lastY<groundY/2?groundY*0.68:groundY*0.3)});break}
+    case 'twin':{ // two pillars back to back: one dash can't skip both
+      const a=addPillar(X,null,1.08,true),b=addPillar(X+pw*2.7,a.gy+(Math.random()-0.5)*H*0.08,1.08,true);
+      newItem({x:b.x+pw/2,y:b.gy,pipe:b});extra=pw*2.7;break}
+    case 'guard':{ // a pillar, then a flyer patrolling up and down behind it
+      const a=addPillar(X,null,1.05);const gx=X+pw+spacing()*0.5;
+      addFlyer(gx,Math.max(lo+H*0.08,Math.min(hi-H*0.08,a.gy)),{amp:H*0.16,f:1.3,vx:0});
+      newItem({x:a.x+pw/2,y:a.gy,pipe:a});extra=spacing()*0.35;break}
+    case 'bouncer':{ // big flyer sweeping almost the whole height: time it right
+      const amp=(hi-lo)/2;addFlyer(X+r*2,mid,{amp,f:1.6+lvl*0.15,r:r*1.3,vx:0});
+      newItem({x:X+r*2+H*0.3,y:mid});break}
+    case 'wave':{ // three flyers in a diagonal line, leaving the top or the bottom open
+      const up=Math.random()<0.5;for(let i=0;i<3;i++){const y=up?mid+(hi-mid)*(i/2):lo+(mid-lo)*(i/2)+H*0.05;addFlyer(X+r*2+i*H*0.13,y,{amp:H*0.02,vx:0})}
+      newItem({x:X+r*2+H*0.13,y:up?lo+H*0.05:hi-H*0.02});extra=H*0.26;break}
+    case 'homing':{ // flyer that slowly follows the player's height
+      addFlyer(X+r*2,by,{amp:0,home:true,vx:H*0.04});newItem({x:X+r*2+H*0.32,y:mid});break}
+    default:{const p=addPillar(X,null);if(Math.random()<0.8||boostReady>0)newItem({x:p.x+pw/2,y:p.gy,pipe:p})}
   }
-  spawnN++;
+  spawnN++;return extra;
 }
 function flap(){
   if(scene!=='play')return;
@@ -1130,7 +1161,7 @@ function update(dt){
       const top=H*0.13+r;
       if(by<top){by=top;vy=Math.max(vy,0)}
       if(by>groundY-r){by=groundY-r;hit('ground')}
-      nextSpawn-=sp*dt;if(nextSpawn<=0){spawn();nextSpawn=spacing()}
+      nextSpawn-=sp*dt;if(nextSpawn<=0)nextSpawn=spacing()+spawn();
       const hr=r*0.72*(isB('mini')?0.55:1);
       for(const p of pipes){
         p.x-=sp*dt;if(p.mv)p.gy=p.base+Math.sin(time*1.6+p.ph)*p.mv;
@@ -1142,7 +1173,7 @@ function update(dt){
         }
       }
       for(const f of flyers){
-        f.x-=(sp+f.vx)*dt;f.y=Math.max(H*0.18,Math.min(groundY-f.r,f.by+Math.sin(time*f.f+f.ph)*f.amp));
+        f.x-=(sp+f.vx)*dt;if(f.home&&f.x>bx+r*2)f.by+=(by-f.by)*Math.min(1,dt*1.1);f.y=Math.max(H*0.18,Math.min(groundY-f.r,f.by+Math.sin(time*f.f+f.ph)*f.amp));
         if(f.smashed)continue;
         if(!f.passed&&f.x+f.r<bx-r){f.passed=true;addPoint(bx+r*1.5,by-r*1.6)}
         if((bx-f.x)**2+(by-f.y)**2<(hr+f.r*0.75)**2)hit('fly',f);
