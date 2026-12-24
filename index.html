@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Sky Buddies</title>
-<meta name="claude:search" content="A colorful, cute tap-to-fly game for young kids. Tap to fly a little character between smiling pillars and past flying obstacles, travel through 19 places such as a spring garden, beach, under the sea, savanna, dino valley, desert, volcano island, jungle, rainy day, autumn forest, fairy forest, candy land, dessert kingdom, toy town, winter, rainbow sky, starry night and outer space, and collect stars to buy 27 characters such as a butterfly, dragonfly, firefly, dinosaur, phoenix, sky whale, fairy, teddy bear and unicorn in a shop. Swipe right to zoom through one obstacle, grab shield and mega strong boosters, and revive with stars. Each level ends with a boss fight where your character shoots its own attack, there is a ghost booster, and each level adds new obstacles like twin pillars, guard flyers, bouncers, flyer waves and homing flyers. Difficulty rises by itself from Easy to Medium, Hard, Expert and Master in one game, with high scores and energetic background music that changes in each place, like a gentle flappy-style arcade game.">
+<meta name="claude:search" content="A colorful, cute tap-to-fly game for young kids. Tap to fly a little character between smiling pillars and past flying obstacles, travel through 19 places such as a spring garden, beach, under the sea, savanna, dino valley, desert, volcano island, jungle, rainy day, autumn forest, fairy forest, candy land, dessert kingdom, toy town, winter, rainbow sky, starry night and outer space, and collect stars to buy 27 characters such as a butterfly, dragonfly, firefly, dinosaur, phoenix, sky whale, fairy, teddy bear and unicorn in a shop. Swipe right to zoom through one obstacle, grab shield and mega strong boosters, and revive with stars. Each level ends with a boss fight where your character shoots its own attack, powered up by attack orbs collected during the level, there is a ghost booster, and each level adds new obstacles like twin pillars, guard flyers, bouncers, flyer waves and homing flyers. Difficulty rises by itself from Easy to Medium, Hard, Expert and Master in one game, with high scores and energetic background music that changes in each place, like a gentle flappy-style arcade game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
@@ -96,6 +96,7 @@ h2{font-size:40px;line-height:1.05;margin:2px 0 8px;color:#ff5ca8}
       <div class="pill lvlp" id="lvlPill"></div>
       <div class="pill boost" id="boostPill" hidden></div>
       <div class="pill boost" id="ghostPill" hidden style="background:#7f86b8"></div>
+      <div class="pill boost" id="atkPill" hidden style="background:#ff4f6e"></div>
     </div>
     <div id="right">
       <button class="ibtn" id="mus" aria-label="Music on or off"></button>
@@ -109,7 +110,7 @@ h2{font-size:40px;line-height:1.05;margin:2px 0 8px;color:#ff5ca8}
   <div class="ov" id="menu">
     <div class="card">
       <h1>Sky Buddies</h1>
-      <p class="ver">Version 2.0</p>
+      <p class="ver">Version 2.1</p>
       <span class="wallet"><svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23f" stroke="#f29d00" stroke-width="3" stroke-linejoin="round"/></svg><span class="wal">0</span></span>
       <div class="hero"><canvas id="heroC" width="192" height="192"></canvas><div><b id="heroN"></b><small id="heroA" class="atk"></small><button class="mid" id="openShop" style="margin-top:6px">Shop</button></div></div>
       <p class="lbl" id="bestLine"></p>
@@ -179,10 +180,10 @@ const ORDER=CHARS.map((c,i)=>i).sort((a,b)=>CHARS[a].p-CHARS[b].p);
 // One game: the level goes up by itself as the score grows
 const LEVELS=[
   {n:'Easy',  at:0, gap:0.44,speed:0.26,grav:1.2, flap:0.55,fall:0.6, fly:0.25,move:0,   mul:1,space:1.15,step:0.18,col:'#3ed47a'},
-  {n:'Medium',at:15,gap:0.38,speed:0.32,grav:1.42,flap:0.6, fall:0.7, fly:0.4, move:0.3, mul:1,space:1.02,step:0.22,col:'#2fa8f0'},
-  {n:'Hard',  at:35,gap:0.33,speed:0.38,grav:1.62,flap:0.64,fall:0.78,fly:0.5, move:0.5, mul:2,space:0.95,step:0.27,col:'#ff8a1f'},
-  {n:'Expert',at:60,gap:0.3, speed:0.44,grav:1.78,flap:0.68,fall:0.84,fly:0.58,move:0.7, mul:2,space:0.92,step:0.3, col:'#ff4f6e'},
-  {n:'Master',at:90,gap:0.28,speed:0.5, grav:1.9, flap:0.71,fall:0.9, fly:0.65,move:0.85,mul:3,space:0.9, step:0.32,col:'#a14cff'}];
+  {n:'Medium',at:40,gap:0.38,speed:0.32,grav:1.42,flap:0.6, fall:0.7, fly:0.4, move:0.3, mul:1,space:1.02,step:0.22,col:'#2fa8f0'},
+  {n:'Hard',  at:90,gap:0.33,speed:0.38,grav:1.62,flap:0.64,fall:0.78,fly:0.5, move:0.5, mul:2,space:0.95,step:0.27,col:'#ff8a1f'},
+  {n:'Expert',at:150,gap:0.3, speed:0.44,grav:1.78,flap:0.68,fall:0.84,fly:0.58,move:0.7, mul:2,space:0.92,step:0.3, col:'#ff4f6e'},
+  {n:'Master',at:220,gap:0.28,speed:0.5, grav:1.9, flap:0.71,fall:0.9, fly:0.65,move:0.85,mul:3,space:0.9, step:0.32,col:'#a14cff'}];
 let lvl=0;
 const WORLDS=[
   {n:'Sunny Meadow',song:'meadow',sky:['#5ec8ff','#b6ecff','#fff3c4'],hills:['#8fe39b','#5fd17a'],grass:'#4cc36a',top:'#7be08f',soil:'#a5683a',dot:'#8f5530',deco:['#ff5ca8','#ffd23f','#a98bff','#ffffff','#ff7a4d'],gd:'flower',pipes:[['#ff7eb6','#ff4f9a'],['#6fd0ff','#2fa8f0'],['#ffd23f','#f2a900'],['#b493ff','#8a63f0']],ps:'diag',sc:'#ffffff55',sun:'sun',rainbow:1,fly:'cloud'},
@@ -976,6 +977,13 @@ function drawBooster(it){
   }
   ctx.restore();
 }
+function drawAtk(it){ // attack orb: a little sword
+  const R=r*0.7,s=1+Math.sin(time*7)*0.08;ctx.save();ctx.translate(it.x,it.y);ctx.scale(s,s);
+  ctx.globalAlpha=0.4;circ(0,0,R*1.45,'#ffc2cf');ctx.globalAlpha=1;circ(0,0,R,'#ff4f6e');
+  ctx.lineWidth=R*0.12;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.stroke();
+  ctx.rotate(-0.78);ctx.fillStyle='#fff';ctx.fillRect(-R*0.09,-R*0.65,R*0.18,R*0.85);ctx.fillRect(-R*0.35,R*0.18,R*0.7,R*0.13);ctx.fillStyle='#ffd23f';ctx.fillRect(-R*0.08,R*0.31,R*0.16,R*0.3);
+  ctx.restore();
+}
 function drawStar(it){
   const R=r*0.55,s=1+Math.sin(time*6+it.x*0.01)*0.1;
   ctx.save();ctx.translate(it.x,it.y);ctx.scale(s,s);ctx.rotate(Math.sin(time*3)*0.2);
@@ -1009,13 +1017,14 @@ function newGame(){
   scene='play';started=false;score=0;runStars=0;inv=0;lvl=0;noRevive=false;vy=0;by=H*0.45;
   pipes=[];flyers=[];items=[];parts=[];pops=[];trail=[];spawnN=0;curW=prevW=0;blend=1;
   dash={t:0,target:null};dashCd=0;boost={type:null,t:0};boostReady=0;
-  boss=null;pb=[];bb=[];nextBossAt=0;masterWins=0;ghostT=0;ghostCd=0;
+  boss=null;pb=[];bb=[];nextBossAt=0;masterWins=0;ghostT=0;ghostCd=0;atkPts=0;
   speed=H*LEVELS[0].speed;nextSpawn=W*0.55;lastGap=groundY*0.5;
   show(null);$('hud').hidden=false;$('tip').hidden=false;drawHud();musicOn();
 }
 const spacing=()=>Math.max(H*0.6,230)*M().space;
 function newItem(o){ // every 5 stars caught, the next pickup is a booster
-  if(boostReady>0){boostReady--;const ks=BKEYS.filter(k=>k!=='ghost'||(ghostT<=0&&ghostCd<=0&&!items.some(i=>i.k==='ghost')));o.k=ks[Math.floor(Math.random()*ks.length)]}else o.k='star';
+  if(boostReady>0){boostReady--;const ks=BKEYS.filter(k=>k!=='ghost'||(ghostT<=0&&ghostCd<=0&&!items.some(i=>i.k==='ghost')));o.k=ks[Math.floor(Math.random()*ks.length)]}
+  else o.k=atkPts+items.filter(i=>i.k==='atk').length<ATK_MAX&&Math.random()<0.25?'atk':'star';
   items.push(o);
 }
 /* Obstacle patterns. Easy has pillars and single flyers; each level adds new ones:
@@ -1140,6 +1149,7 @@ function endGame(){
 function toMenu(){sfx.click();boss=null;pb=[];bb=[];scene='menu';musicOn();$('hud').hidden=true;$('tip').hidden=true;pipes=[];flyers=[];items=[];curW=prevW=0;blend=1;refreshMenu();show('menu')}
 function drawHud(){
   $('score').textContent=score;$('stars').textContent=runStars;
+  $('atkPill').hidden=!atkPts;$('atkPill').textContent='Attack '+atkPts+'/'+ATK_MAX;
   const L=LEVELS[lvl];$('lvlPill').textContent=boss?'BOSS':L.n;$('lvlPill').style.background=boss?'#2b1640':L.col;
   $('snd').innerHTML=st.sound
     ?'<svg viewBox="0 0 28 28"><path d="M4 10h5l6-5v18l-6-5H4z" fill="#2fa8f0"/><path d="M19 9a6 6 0 010 10M22 6a10 10 0 010 16" stroke="#2fa8f0" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>'
@@ -1160,8 +1170,12 @@ function tickHud(){ // cheap per-frame HUD bits: dash cooldown ring and booster 
 
 /* ---------- bosses: one at the end of every level ---------- */
 const BOSSES=[
-  {n:'King Cloud',hp:20,fire:1.6},{n:'Jelly Giant',hp:28,fire:1.45},{n:'Thunder Owl',hp:36,fire:1.15},
-  {n:'Robo Rocket',hp:44,fire:1.0},{n:'Shadow Dragon',hp:52,fire:0.85}];
+  {n:'King Cloud',hp:40,fire:1.6},{n:'Jelly Giant',hp:60,fire:1.45},{n:'Thunder Owl',hp:80,fire:1.15},
+  {n:'Robo Rocket',hp:100,fire:1.0},{n:'Shadow Dragon',hp:120,fire:0.85}];
+/* Attack power: grab attack orbs during a level to hit its boss harder (up to 8).
+   More orbs = faster shots, up to 3 shots at once, and double damage from 6 orbs. Resets after each boss. */
+const ATK_MAX=8;let atkPts=0;
+const atkDmg=()=>1+(atkPts>=6?1:0),atkShots=()=>1+Math.min(2,Math.floor(atkPts/3)),atkRate=()=>0.38-atkPts*0.015;
 // every character's attack against bosses: [name, colour, shape]
 const ATK=[
   ['Stinger','#ffd23f','stinger'],['Egg Toss','#fff3d6','egg'],['Love Puff','#ff8fb5','heart'],['Bubble Pop','#9be6ff','bubble'],
@@ -1175,7 +1189,7 @@ const BULLET_COL=['#5ec8ff','#ff7eb6','#ffe14d','#ff5c5c','#b04aff'];
 let boss=null,pb=[],bb=[],fireT=0,nextBossAt=0,masterWins=0;
 const bossDue=()=>lvl<LEVELS.length-1?LEVELS[lvl+1].at:nextBossAt;
 function startBoss(){
-  const B=BOSSES[lvl],hp=B.hp+masterWins*8;
+  const B=BOSSES[lvl],hp=B.hp+masterWins*20;
   boss={lv:lvl,n:B.n,hp,max:hp,x:W+H*0.3,y:H*0.45,t:0,phase:'wait',fire:1.6,flash:0,R:Math.min(H*0.12,W*0.2),dieT:0,hits:0};
   pb=[];bb=[];sfx.warn();pop('BOSS INCOMING!',W/2,H*0.36,'#ff5c5c',1.3);drawHud();
 }
@@ -1192,26 +1206,27 @@ function bossShoot(b){
   sfx.bossShot();
 }
 function bossHit(){
-  const b=boss;b.hp--;b.hits++;b.flash=0.08;sfx.bossHit();
+  const b=boss,dmg=atkDmg();b.hp=Math.max(0,b.hp-dmg);b.hits++;b.hitGlow=0.08;sfx.bossHit();
   if(b.hits%5===0)items.push({x:b.x-b.R,y:b.y,k:'star'}); // the boss drops a star every 5 hits
   if(b.hp<=0){b.phase='dying';b.dieT=1.3;bb=[];shake=0.35;sfx.smash()}
 }
 function bossDefeated(){
   const reward=[10,15,20,25,30][boss.lv];runStars+=reward;st.wallet+=reward;score+=5;save();
   pop('BOSS DEFEATED!',W/2,H*0.32,'#ffd23f',1.3);pop('+'+reward+' ★',W/2,H*0.42,'#ffd23f',1.2);burst(W/2,H*0.4,80,'c');sfx.best();
-  if(lvl<LEVELS.length-1){lvl++;pop('Level up: '+LEVELS[lvl].n+'!',W/2,H*0.52,'#fff',1.1);if(lvl===LEVELS.length-1)nextBossAt=score+40}
-  else{masterWins++;nextBossAt=score+40}
-  boss=null;pb=[];bb=[];nextSpawn=W*0.5;drawHud();
+  if(lvl<LEVELS.length-1){lvl++;pop('Level up: '+LEVELS[lvl].n+'!',W/2,H*0.52,'#fff',1.1);if(lvl===LEVELS.length-1)nextBossAt=score+60}
+  else{masterWins++;nextBossAt=score+60}
+  boss=null;pb=[];bb=[];nextSpawn=W*0.5;atkPts=0;drawHud();
 }
 function updateBoss(dt,hr){
-  const b=boss,B=BOSSES[b.lv];b.t+=dt;b.flash=Math.max(0,b.flash-dt);
+  const b=boss,B=BOSSES[b.lv];b.t+=dt;b.hitGlow=Math.max(0,(b.hitGlow||0)-dt);
   if(b.phase==='wait'){if(!pipes.length&&!flyers.length){b.phase='enter';sfx.world()}return}
   const homeX=W-Math.max(b.R*1.3,W*0.2);
   if(b.phase==='enter'){b.x+=(homeX-b.x)*Math.min(1,dt*1.6);b.y=H*0.42+Math.sin(b.t*1.2)*H*0.1;if(Math.abs(b.x-homeX)<4){b.phase='fight';b.t=0}return}
   if(b.phase==='dying'){b.dieT-=dt;b.y+=H*0.12*dt;if(Math.random()<0.5)burst(b.x+(Math.random()-0.5)*b.R*1.6,b.y+(Math.random()-0.5)*b.R*1.6,5,'c');if(b.dieT<=0)bossDefeated();return}
   // the boss faces the player and flies backwards with the scrolling world, bobbing up/down and swaying
   b.x=homeX+Math.sin(b.t*0.7)*W*0.06;const top=Math.max(H*0.2,96)+b.R,bot=groundY-b.R*1.1;b.y=(top+bot)/2+Math.sin(b.t*1.1+b.lv)*(bot-top)/2;
-  fireT-=dt;if(fireT<=0){fireT=0.33;const a=ATK[st.char]||ATK[0];pb.push({x:bx+r,y:by,vx:H*1.1,k:a[2],c:a[1],s:Math.random()*6});sfx.shoot()}
+  fireT-=dt;if(fireT<=0){fireT=atkRate();const a=ATK[st.char]||ATK[0],n=atkShots(),big=atkPts>=6?1.35:1;
+    for(let i=0;i<n;i++)pb.push({x:bx+r,y:by+(i-(n-1)/2)*r*0.7,vx:H*1.1,k:a[2],c:a[1],s:Math.random()*6,big});sfx.shoot()}
   b.fire-=dt;if(b.fire<=0){b.fire=B.fire*(0.8+Math.random()*0.4);bossShoot(b)}
   if(Math.hypot(bx-b.x,by-b.y)<b.R*0.75+hr)hit('boss');
 }
@@ -1224,7 +1239,7 @@ function updateShots(dt,hr){
   bb=bb.filter(q=>!q.dead&&q.x>-40&&q.x<W+40&&q.y>-40&&q.y<groundY+20);
 }
 function drawShot(p){
-  const R=r*0.38;ctx.save();ctx.translate(p.x,p.y);
+  const R=r*0.38*(p.big||1);ctx.save();ctx.translate(p.x,p.y);
   switch(p.k){
     case 'stinger':tri(-R*1.2,-R*0.4,R*1.2,0,-R*1.2,R*0.4,p.c);break;
     case 'egg':ell(0,0,R*0.8,R*0.6,p.c);break;
@@ -1247,6 +1262,7 @@ function drawShot(p){
 function drawBoss(b){
   const R=b.R,t=b.t,w=Math.sin(time*8);ctx.save();ctx.translate(b.x,b.y);
   if(b.phase==='dying')ctx.rotate(Math.sin(time*30)*0.15);
+  if(b.hitGlow>0){const k=1+b.hitGlow*0.5;ctx.scale(k,2-k)} // soft squash when hit
   switch(b.lv){
     case 0: // King Cloud
       for(let i=0;i<4;i++){const dy=((time*1.6+i*0.25)%1)*R;ctx.globalAlpha=1-dy/R;ell(-R*0.6+i*R*0.4,R*0.5+dy,R*0.05,R*0.1,'#5ec8ff')}ctx.globalAlpha=1;
@@ -1280,7 +1296,6 @@ function drawBoss(b){
       for(const d of[-0.45,0.05]){circ(d*R,-R*0.25,R*0.16,'#ff3d6e');circ(d*R-R*0.03,-R*0.25,R*0.07,'#2b1640')}
       ctx.strokeStyle='#ffe0ef';ctx.lineWidth=R*0.07;ctx.beginPath();ctx.arc(-R*0.6,R*0.2,R*0.18,0.3,2.5);ctx.stroke();
   }
-  if(b.flash>0){ctx.globalCompositeOperation='source-atop';ctx.globalAlpha=0.6;ctx.fillStyle='#fff';ctx.fillRect(-R*2,-R*2,R*4,R*4)}
   ctx.restore();
 }
 function drawBossBar(b){
@@ -1332,7 +1347,8 @@ function update(dt){
           if(it.k==='star'){
             const before=runStars,gain=m.mul*(isB('double')?2:1);runStars+=gain;st.wallet+=gain;save();drawHud();sfx.star();pop('+'+gain+' ★',it.x,it.y-r,'#ffd23f');
             if(Math.floor(runStars/5)>Math.floor(before/5)){boostReady++;pop('Booster coming!',W/2,H*0.25,'#7be08f')}
-          }else if(it.k==='ghost'){ghostT=GHOST_T;sfx.power();pop('GHOST!',bx+r*2,by-r*2,'#c9ccff',1.2)}
+          }else if(it.k==='atk'){atkPts=Math.min(ATK_MAX,atkPts+1);sfx.power();pop('ATTACK UP '+atkPts+'/'+ATK_MAX,bx+r*2,by-r*2,'#ff4f6e',1.1);drawHud()}
+          else if(it.k==='ghost'){ghostT=GHOST_T;sfx.power();pop('GHOST!',bx+r*2,by-r*2,'#c9ccff',1.2)}
           else{boost={type:it.k,t:BOOST_T};sfx.power();pop(BOOSTS[it.k].n.toUpperCase()+'!',bx+r*2,by-r*2,BOOSTS[it.k].c,1.2)}
         }
       }
@@ -1365,7 +1381,7 @@ function render(){
   drawBg(prevW,1);if(curW!==prevW)drawBg(curW,blend);
   for(const p of pipes)drawPipe(p);
   drawGround(prevW,1);if(curW!==prevW)drawGround(curW,blend);
-  for(const it of items)if(it.k==='star')drawStar(it);else drawBooster(it);
+  for(const it of items)if(it.k==='star')drawStar(it);else if(it.k==='atk')drawAtk(it);else drawBooster(it);
   for(const f of flyers)if(!f.smashed)drawFlyer(f);
   if(boss)drawBoss(boss);for(const q of pb)drawShot(q);
   for(const q of bb){circ(q.x,q.y,q.r*1.5,BULLET_COL[q.lv]+'66');circ(q.x,q.y,q.r,BULLET_COL[q.lv]);circ(q.x,q.y,q.r*0.45,'#fff')}
