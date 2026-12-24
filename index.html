@@ -107,7 +107,7 @@ h2{font-size:40px;line-height:1.05;margin:2px 0 8px;color:#ff5ca8}
   <div class="ov" id="menu">
     <div class="card">
       <h1>Sky Buddies</h1>
-      <p class="ver">Version 1.8</p>
+      <p class="ver">Version 1.9</p>
       <span class="wallet"><svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23f" stroke="#f29d00" stroke-width="3" stroke-linejoin="round"/></svg><span class="wal">0</span></span>
       <div class="hero"><canvas id="heroC" width="192" height="192"></canvas><div><b id="heroN"></b><button class="mid" id="openShop" style="margin-top:6px">Shop</button></div></div>
       <p class="lbl" id="bestLine"></p>
@@ -207,7 +207,7 @@ const PRAISE=['Great!','Awesome!','Yay!','Wow!','Super!','Nice!','Cool!'];
 let W=0,H=0,u=1,groundY=0;
 let st={char:0,mode:0,best:[0,0,0],sound:true,music:true,wallet:0,owned:[0]};
 let scene='menu',started=false,time=0,bgx=0;
-let hurtT=0,revShown=-1,drewStill=false,bx=0,by=0,vy=0,r=0,score=0,runStars=0,inv=0,speed=0,nextSpawn=0,spawnN=0,lastGap=0,squish=0,shake=0;
+let noRevive=false,hurtT=0,revShown=-1,drewStill=false,bx=0,by=0,vy=0,r=0,score=0,runStars=0,inv=0,speed=0,nextSpawn=0,spawnN=0,lastGap=0,squish=0,shake=0;
 let curW=0,prevW=0,blend=1;
 let pipes=[],flyers=[],items=[],parts=[],pops=[];
 const clouds=Array.from({length:6},(_,i)=>({x:i*0.35,y:0.12+Math.random()*0.3,s:0.7+Math.random()*0.6,f:i%2==0}));
@@ -995,7 +995,7 @@ const BKEYS=Object.keys(BOOSTS),isB=k=>boost.t>0&&boost.type===k;
 const DASH_CD=0,DASH_X=4.5,BOOST_T=5,REVIVE_COST=5,REVIVE_T=5;
 let dash={t:0,target:null},dashCd=0,boost={type:null,t:0},boostReady=0,reviveT=0,trail=[];
 function newGame(){
-  scene='play';started=false;score=0;runStars=0;inv=0;lvl=0;vy=0;by=H*0.45;
+  scene='play';started=false;score=0;runStars=0;inv=0;lvl=0;noRevive=false;vy=0;by=H*0.45;
   pipes=[];flyers=[];items=[];parts=[];pops=[];trail=[];spawnN=0;curW=prevW=0;blend=1;
   dash={t:0,target:null};dashCd=0;boost={type:null,t:0};boostReady=0;
   speed=H*LEVELS[0].speed;nextSpawn=W*0.55;lastGap=groundY*0.5;
@@ -1109,7 +1109,7 @@ function drawRevive(){
   const n=Math.ceil(Math.max(0,reviveT));if(n!==revShown){revShown=n;$('revNum').textContent=n}
 }
 function doRevive(){
-  if(scene!=='revive'||st.wallet<REVIVE_COST)return;
+  if(scene!=='revive'||st.wallet<REVIVE_COST){$('revBtn').disabled=true;return}
   st.wallet-=REVIVE_COST;save();
   // clear the obstacles right around the player so they get a fair restart
   pipes=pipes.filter(p=>p.x+p.cw<bx-r*2||p.x>bx+H*0.55);flyers=flyers.filter(f=>f.x<bx-r*3||f.x>bx+H*0.6);
@@ -1122,7 +1122,7 @@ function endGame(){
   const b=st.hi||0,nb=score>b;if(nb)st.hi=score;save();
   $('score2').textContent=score;
   $('newBest').textContent=nb&&score>0?'New High Score!':'Best: '+st.hi+'  ·  Reached '+LEVELS[lvl].n;
-  $('earned').textContent=runStars?'You collected '+runStars+' star'+(runStars>1?'s':'')+' for the shop!':'Catch stars to buy new friends!';
+  $('earned').textContent=noRevive?'You need ★'+REVIVE_COST+' to revive. You have ★'+st.wallet+'. Catch more stars!':runStars?'You collected '+runStars+' star'+(runStars>1?'s':'')+' for the shop!':'Catch stars to buy new friends!';
   musicOff(true);setTimeout(sfx.over,250);
   setTimeout(()=>{if(scene==='dying'){scene='over';show('over');if(nb&&score>0){sfx.best();burst(W/2,H*0.3,70,'c')}}},1300);
 }
@@ -1198,7 +1198,7 @@ function update(dt){
   }else if(scene==='hurt'){
     hurtT-=dt;vy=Math.min(vy+H*1.8*dt,H);by=Math.min(groundY-r*0.7,by+vy*dt);
     const gl=speed*Math.max(0,hurtT/0.75)*dt;bgx+=gl;for(const p of pipes)p.x-=gl;for(const f of flyers)f.x-=gl;for(const it of items)it.x-=gl;
-    if(hurtT<=0)askRevive();
+    if(hurtT<=0){if(st.wallet>=REVIVE_COST)askRevive();else{noRevive=true;endGame()}} // not enough stars: no revive offer at all
   }else if(scene==='revive'){
     reviveT-=dt;drawRevive();if(reviveT<=0)endGame();
   }else if(scene==='dying'||scene==='over'){
