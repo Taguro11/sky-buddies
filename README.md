@@ -6,7 +6,10 @@ A colorful tap-to-fly game for kids. Tap the screen (or press Space) to fly betw
 
 Works in Safari and Chrome on iPhone, Android and computers. You don't need an account.
 
-- 3 lives, Easy / Medium / Hard modes, and high scores
+- Dash (swipe right or the DASH button) to zoom through one obstacle
+- Shield and Mega Strong boosters (3 seconds) after every 5 stars
+- One hit and you're out, but you can revive within 5 seconds for 5 stars
+- Easy / Medium / Hard modes and high scores
 - 19 places, each with its own background music
 - 27 characters to unlock in the shop with stars
 
