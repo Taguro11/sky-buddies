@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Sky Buddies</title>
-<meta name="claude:search" content="A colorful, cute tap-to-fly game for young kids. Tap to fly a little character between smiling pillars and past flying obstacles, travel through 19 places such as a spring garden, beach, under the sea, savanna, dino valley, desert, volcano island, jungle, rainy day, autumn forest, fairy forest, candy land, dessert kingdom, toy town, winter, rainbow sky, starry night and outer space, and collect stars to buy 27 characters such as a butterfly, dragonfly, firefly, dinosaur, phoenix, sky whale, fairy, teddy bear and unicorn in a shop. Swipe right to zoom through one obstacle, grab shield and mega strong boosters, and revive with stars. Each level ends with a boss fight where your character shoots its own attack, powered up by attack orbs collected during the level and during the fight, there is a ghost booster, and each level adds new obstacles like twin pillars, guard flyers, bouncers, flyer waves and homing flyers. Difficulty rises by itself from Easy to Medium, Hard, Expert and Master in one game, with high scores and energetic background music that changes in each place, like a gentle flappy-style arcade game.">
+<meta name="claude:search" content="A colorful, cute tap-to-fly game for young kids. Tap to fly a little character between smiling pillars and past flying obstacles, travel through 19 places such as a spring garden, beach, under the sea, savanna, dino valley, desert, volcano island, jungle, rainy day, autumn forest, fairy forest, candy land, dessert kingdom, toy town, winter, rainbow sky, starry night and outer space, and collect stars to buy 27 characters such as a butterfly, dragonfly, firefly, dinosaur, phoenix, sky whale, fairy, teddy bear and unicorn in a shop. Swipe right to zoom forward (10-second cooldown) through one obstacle, grab shield and mega strong boosters, and revive with stars. Each level ends with a boss fight where your character shoots its own attack, powered up by attack orbs collected during the level and during the fight, there is a ghost booster, and each level adds new obstacles like twin pillars, guard flyers, bouncers, flyer waves and homing flyers. Difficulty rises by itself from Easy to Medium, Hard, Expert and Master in one game, with high scores and energetic background music that changes in each place, like a gentle flappy-style arcade game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
@@ -70,6 +70,7 @@ h2{font-size:40px;line-height:1.05;margin:2px 0 8px;color:#ff5ca8}
 #msg{min-height:26px;margin:8px 0 0;font-weight:800;color:#ff5ca8}
 #score2{font-size:72px;font-weight:800;color:#2fa8f0;line-height:1;margin:2px 0}
 #newBest{font-weight:800;font-size:24px;color:#ff5ca8}
+.dashp{font-size:17px;padding:2px 14px;background:#2fa8f0;color:#fff}.dashp.wait{background:#fff;color:#8a7f99}
 .lvlp{color:#fff;font-size:18px;padding:2px 14px}
 .boost{color:#fff;font-size:19px;padding:2px 14px}.boost.shield{background:#2fa8f0}.boost.strong{background:#ff6a1a}
 #revRing{position:relative;width:120px;height:120px;margin:8px auto 4px}
@@ -94,6 +95,7 @@ h2{font-size:40px;line-height:1.05;margin:2px 0 8px;color:#ff5ca8}
       <div class="pill"><small>SCORE</small><span id="score">0</span></div>
       <div class="pill"><svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23f" stroke="#f29d00" stroke-width="3" stroke-linejoin="round"/></svg><span id="stars">0</span></div>
       <div class="pill lvlp" id="lvlPill"></div>
+      <div class="pill dashp" id="dashPill">Dash ready</div>
       <div class="pill boost" id="boostPill" hidden></div>
       <div class="pill boost" id="ghostPill" hidden style="background:#7f86b8"></div>
       <div class="pill boost" id="atkPill" hidden style="background:#ff4f6e"></div>
@@ -110,7 +112,7 @@ h2{font-size:40px;line-height:1.05;margin:2px 0 8px;color:#ff5ca8}
   <div class="ov" id="menu">
     <div class="card">
       <h1>Sky Buddies</h1>
-      <p class="ver">Version 2.2</p>
+      <p class="ver">Version 2.3</p>
       <span class="wallet"><svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23f" stroke="#f29d00" stroke-width="3" stroke-linejoin="round"/></svg><span class="wal">0</span></span>
       <div class="hero"><canvas id="heroC" width="192" height="192"></canvas><div><b id="heroN"></b><small id="heroA" class="atk"></small><button class="mid" id="openShop" style="margin-top:6px">Shop</button></div></div>
       <p class="lbl" id="bestLine"></p>
@@ -1011,7 +1013,7 @@ const BOOSTS={
   slow:{n:'Slow-Mo',c:'#8a63f0',g:'#dccfff'},mini:{n:'Mini Me',c:'#2fb85a',g:'#c8f5d2'},ghost:{n:'Ghost',c:'#7f86b8',g:'#e6e8ff'}};
 const GHOST_T=10,GHOST_CD=30;let ghostT=0,ghostCd=0;
 const BKEYS=Object.keys(BOOSTS),isB=k=>boost.t>0&&boost.type===k;
-const DASH_CD=0,DASH_X=4.5,BOOST_T=5,REVIVE_COST=5,REVIVE_T=5;
+const DASH_CD=10,DASH_X=4.5,BOOST_T=5,REVIVE_COST=5,REVIVE_T=5;
 let dash={t:0,target:null},dashCd=0,boost={type:null,t:0},boostReady=0,reviveT=0,trail=[];
 function newGame(){
   scene='play';started=false;score=0;runStars=0;inv=0;lvl=0;noRevive=false;vy=0;by=H*0.45;
@@ -1091,7 +1093,8 @@ function dashGo(){
   if(scene!=='play')return;
   if(!started){started=true;$('tip').hidden=true}
   if(dash.t>0)return;
-  dash={t:0.32,target:null}; // a quick zoom forward: pillars still count if you dash into themdashCd=DASH_CD;vy=0;sfx.dash();
+  if(dashCd>0){sfx.no();pop('Dash in '+Math.ceil(dashCd)+'s',bx+r*2,by-r*1.5,'#c9ccff');return} // 10-second cooldown
+  dash={t:0.32,target:null};dashCd=DASH_CD;vy=0;sfx.dash(); // a quick zoom forward: pillars still count if you dash into them
   pop('DASH!',bx+r*2,by-r*1.5,'#5ec8ff');
 }
 function addPoint(x,y){
@@ -1159,8 +1162,9 @@ function drawHud(){
   $('mus2').textContent='Music: '+(st.music?'On':'Off');$('mus2').setAttribute('aria-pressed',st.music);
   $('snd2').textContent='Sounds: '+(st.sound?'On':'Off');$('snd2').setAttribute('aria-pressed',st.sound);
 }
-let hudBoost='',hudGhost=0;
-function tickHud(){ // cheap per-frame HUD bits: dash cooldown ring and booster timer
+let hudBoost='',hudGhost=0,hudDash=-1;
+function tickHud(){ // cheap per-frame HUD bits: dash cooldown and booster timers
+  const dc=Math.ceil(dashCd);if(dc!==hudDash){hudDash=dc;const el=$('dashPill');el.textContent=dc?'Dash '+dc+'s':'Dash ready';el.classList.toggle('wait',dc>0);if(!dc&&scene==='play'&&started)sfx.click()}
   
   const bt=boost.t>0?boost.type+Math.ceil(boost.t):'';
   if(bt!==hudBoost){hudBoost=bt;const el=$('boostPill');el.hidden=!bt;
